@@ -557,6 +557,10 @@ msgstr "Datumoverlays toepassen op posters in collectie"
 msgid "Are you sure?"
 msgstr "Weet u het zeker?"
 
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Arrows navigate - Enter selects - Esc closes"
+msgstr ""
+
 #: src/components/Rules/RuleGroup/AddModal/index.tsx
 msgid "Artwork left out is restored on the next overlay run"
 msgstr "Overgeslagen artwork wordt hersteld bij de volgende overlay-run"
@@ -663,6 +667,10 @@ msgstr "Groter"
 msgid "bold"
 msgstr "vet"
 
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "boolean"
+msgstr ""
+
 #: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
 msgid "Boolean"
 msgstr "Boolean"
@@ -765,9 +773,17 @@ msgstr "Opruimtotalen"
 msgid "Clear"
 msgstr "Leegmaken"
 
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Clear {field}"
+msgstr ""
+
 #: src/components/Settings/Plex/index.tsx
 msgid "Clear credentials?"
 msgstr "Inloggegevens leegmaken?"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Clear filter"
+msgstr ""
 
 #: src/components/Settings/DownloadClient/index.tsx
 msgid "Client"
@@ -868,6 +884,34 @@ msgstr "Communityregels"
 #: src/components/Rules/Rule/RuleCreator/CommunityRuleUpload/index.tsx
 msgid "Community Short Name *"
 msgstr "Korte communitynaam *"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+msgid "Compare against a fixed calendar date."
+msgstr ""
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+msgid "Compare against a literal text value."
+msgstr ""
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+msgid "Compare against a numeric threshold value."
+msgstr ""
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+msgid "Compare against a relative number of days from the current date."
+msgstr ""
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+msgid "Compare against true or false."
+msgstr ""
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+msgid "Compare list entries against a literal text value."
+msgstr ""
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+msgid "Compare the number of matching list entries against a numeric count."
+msgstr ""
 
 #: src/components/Common/MediaCard/MediaModal/WatchStatsPanel/index.tsx
 msgid "Completion"
@@ -1054,6 +1098,10 @@ msgstr "Cumulatief aantal media-items dat Maintainerr heeft verwerkt over alle c
 msgid "Current"
 msgstr "Huidig"
 
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "custom"
+msgstr ""
+
 #: src/components/Rules/RuleGroup/AddModal/index.tsx
 msgid "Custom collection"
 msgstr "Aangepaste collectie"
@@ -1093,6 +1141,10 @@ msgstr "Aangepaste waarden"
 #: src/components/Settings/Main/index.tsx
 msgid "Database backup downloaded"
 msgstr "Database-backup gedownload"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "date"
+msgstr ""
 
 #: src/components/Collection/CollectionDetail/CollectionInfo/CollectionLogsTable.tsx
 #: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
@@ -1230,6 +1282,10 @@ msgstr "Beschrijving"
 #: src/pages/OverlayTemplateEditorPage.tsx
 msgid "Design overlay elements on the canvas. Enter a valid template name in the Template Name field before saving your changes."
 msgstr "Ontwerp overlay elementen op het canvas. Voer een geldige sjabloonnaam in bij het veld Sjabloonnaam voordat u uw wijzigingen opslaat."
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Details"
+msgstr ""
 
 #: src/components/Services/useServices.tsx
 #: src/components/Settings/Notifications/NotificationAgentCard.tsx
@@ -1460,6 +1516,7 @@ msgstr "aflevering"
 
 #: src/components/Calendar/index.tsx
 #: src/components/Collection/CollectionDetail/TestMediaItem/index.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
 msgid "Episode"
 msgstr "Aflevering"
 
@@ -1805,6 +1862,10 @@ msgstr "Fataal"
 msgid "Feature Requests"
 msgstr "Aanvragen van functie"
 
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Field details"
+msgstr ""
+
 #: src/components/Rules/RuleGroup/AddModal/CollectionPosterPicker.tsx
 msgid "File is larger than {maxSize}"
 msgstr "Bestand is groter dan {maxSize}"
@@ -1820,6 +1881,14 @@ msgstr "Vulling"
 #: src/components/OverlayEditor/PropertiesPanel.tsx
 msgid "Fill & Stroke"
 msgstr "Vulling & contour"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Filter {field}"
+msgstr ""
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Filter fields..."
+msgstr ""
 
 #: src/components/Settings/Metadata/index.tsx
 msgid "Find it here: Dashboard → Account → API Keys"
@@ -1958,6 +2027,10 @@ msgstr "Help ons het te verbeteren"
 msgctxt "Toggle layer visibility"
 msgid "Hide"
 msgstr "Verbergen"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Hide field details"
+msgstr ""
 
 #: src/components/Settings/Main/index.tsx
 msgid "Hostname"
@@ -2186,6 +2259,10 @@ msgstr "Leeg laten om het standaard titelkaart sjabloon te gebruiken"
 #: src/components/OverlayEditor/PropertiesPanel.tsx
 msgid "left"
 msgstr "links"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+msgid "Legacy list comparison value preserved for existing rules."
+msgstr ""
 
 #: src/components/Settings/index.tsx
 msgid "Let's get started"
@@ -2495,13 +2572,19 @@ msgid "movie"
 msgstr "film"
 
 #: src/components/Calendar/index.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
 msgid "Movie"
 msgstr "Film"
 
 #: src/components/Collection/CollectionItem/index.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
 #: src/components/StorageMetrics/index.tsx
 msgid "Movies"
 msgstr "Films"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Movies & Shows"
+msgstr ""
 
 #: src/components/StorageMetrics/index.tsx
 msgid "Movies handled"
@@ -2684,6 +2767,10 @@ msgstr "Geen bibliotheken gemeld. Voeg bibliotheken toe op je mediaserver en ver
 msgid "No log files found"
 msgstr "Geen logboekbestanden gevonden"
 
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "No matching fields"
+msgstr ""
+
 #: src/components/Calendar/index.tsx
 msgid "No media items found for this scheduled action."
 msgstr "Geen media-items gevonden voor deze geplande actie."
@@ -2806,6 +2893,10 @@ msgstr "Meldingen"
 msgid "Notify x days before removal"
 msgstr "Melden x dagen voor verwijdering"
 
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "number"
+msgstr ""
+
 #: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
 msgid "Number"
 msgstr "Nummer"
@@ -2871,6 +2962,10 @@ msgstr "Zijbalk openen"
 #: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
 msgid "Operator"
 msgstr "Operator"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Operators"
+msgstr ""
 
 #: src/components/Rules/RuleGroup/AddModal/index.tsx
 msgid "Options"
@@ -3275,9 +3370,17 @@ msgstr "Aangevraagd om regeluitvoering te stoppen."
 msgid "Requests"
 msgstr "Aanvragen"
 
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Requires disk path"
+msgstr ""
+
 #: src/components/StorageMetrics/index.tsx
 msgid "Requires total-space reporting"
 msgstr "Vereist rapportage van totale schijfruimte"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Requires username"
+msgstr ""
 
 #: src/components/Settings/Overlays/index.tsx
 msgid "Reset"
@@ -3447,6 +3550,7 @@ msgstr "seizoen"
 
 #: src/components/Calendar/index.tsx
 #: src/components/Collection/CollectionDetail/TestMediaItem/index.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
 msgid "Season"
 msgstr "Seizoen"
 
@@ -3554,6 +3658,10 @@ msgstr "Selecteer lettertype..."
 #: src/components/OverlayEditor/PropertiesPanel.tsx
 msgid "Select image..."
 msgstr "Selecteer afbeelding..."
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Select or highlight a field to view details"
+msgstr ""
 
 #: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
 msgid "Select Second Value..."
@@ -3664,6 +3772,7 @@ msgid "show"
 msgstr "serie"
 
 #: src/components/Calendar/index.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
 msgid "Show"
 msgstr "Serie"
 
@@ -3713,6 +3822,7 @@ msgid "Showing <0>{firstItem}</0> to <1>{lastItem}</1> of <2>{totalItems}</2> Ru
 msgstr "<0>{firstItem}</0> tot <1>{lastItem}</1> van <2>{totalItems}</2> regels worden weergegeven"
 
 #: src/components/Collection/CollectionItem/index.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
 #: src/components/Rules/RuleGroup/AddModal/index.tsx
 #: src/components/StorageMetrics/index.tsx
 msgid "Shows"
@@ -4062,6 +4172,10 @@ msgstr "Test media"
 msgid "Testing..."
 msgstr "Testen..."
 
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "text"
+msgstr ""
+
 #: src/components/OverlayEditor/ElementToolbox.tsx
 #: src/components/OverlayEditor/LayerPanel.tsx
 #: src/components/OverlayEditor/PropertiesPanel.tsx
@@ -4072,6 +4186,10 @@ msgstr "Tekst"
 #: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
 msgid "Text (legacy list option)"
 msgstr "Tekst (verouderde lijstoptie)"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "text list"
+msgstr ""
 
 #: src/components/OverlayEditor/PropertiesPanel.tsx
 msgid "Text..."

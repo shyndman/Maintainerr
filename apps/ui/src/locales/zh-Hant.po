@@ -555,6 +555,10 @@ msgstr "將日期覆蓋圖層套用至此收藏集的海報"
 msgid "Are you sure?"
 msgstr "確定嗎？"
 
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Arrows navigate - Enter selects - Esc closes"
+msgstr ""
+
 #: src/components/Rules/RuleGroup/AddModal/index.tsx
 msgid "Artwork left out is restored on the next overlay run"
 msgstr ""
@@ -661,6 +665,10 @@ msgstr "大於"
 msgid "bold"
 msgstr "粗體"
 
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "boolean"
+msgstr ""
+
 #: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
 msgid "Boolean"
 msgstr "布林值"
@@ -763,9 +771,17 @@ msgstr "清理總計"
 msgid "Clear"
 msgstr "清除"
 
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Clear {field}"
+msgstr ""
+
 #: src/components/Settings/Plex/index.tsx
 msgid "Clear credentials?"
 msgstr "要清除認證資訊嗎？"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Clear filter"
+msgstr ""
 
 #: src/components/Settings/DownloadClient/index.tsx
 msgid "Client"
@@ -866,6 +882,34 @@ msgstr "社群規則"
 #: src/components/Rules/Rule/RuleCreator/CommunityRuleUpload/index.tsx
 msgid "Community Short Name *"
 msgstr "社群簡稱 *"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+msgid "Compare against a fixed calendar date."
+msgstr ""
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+msgid "Compare against a literal text value."
+msgstr ""
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+msgid "Compare against a numeric threshold value."
+msgstr ""
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+msgid "Compare against a relative number of days from the current date."
+msgstr ""
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+msgid "Compare against true or false."
+msgstr ""
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+msgid "Compare list entries against a literal text value."
+msgstr ""
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+msgid "Compare the number of matching list entries against a numeric count."
+msgstr ""
 
 #: src/components/Common/MediaCard/MediaModal/WatchStatsPanel/index.tsx
 msgid "Completion"
@@ -1052,6 +1096,10 @@ msgstr "Maintainerr 在所有收藏集中已處理的媒體項目累計數量，
 msgid "Current"
 msgstr "目前版本"
 
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "custom"
+msgstr ""
+
 #: src/components/Rules/RuleGroup/AddModal/index.tsx
 msgid "Custom collection"
 msgstr "自訂收藏集"
@@ -1091,6 +1139,10 @@ msgstr "自訂值"
 #: src/components/Settings/Main/index.tsx
 msgid "Database backup downloaded"
 msgstr "已下載資料庫備份"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "date"
+msgstr ""
 
 #: src/components/Collection/CollectionDetail/CollectionInfo/CollectionLogsTable.tsx
 #: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
@@ -1228,6 +1280,10 @@ msgstr "說明"
 #: src/pages/OverlayTemplateEditorPage.tsx
 msgid "Design overlay elements on the canvas. Enter a valid template name in the Template Name field before saving your changes."
 msgstr "在畫布上設計覆蓋圖層元素。儲存前，請在「範本名稱」欄位輸入有效名稱。"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Details"
+msgstr ""
 
 #: src/components/Services/useServices.tsx
 #: src/components/Settings/Notifications/NotificationAgentCard.tsx
@@ -1458,6 +1514,7 @@ msgstr "集"
 
 #: src/components/Calendar/index.tsx
 #: src/components/Collection/CollectionDetail/TestMediaItem/index.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
 msgid "Episode"
 msgstr "集"
 
@@ -1803,6 +1860,10 @@ msgstr "嚴重錯誤"
 msgid "Feature Requests"
 msgstr "功能建議"
 
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Field details"
+msgstr ""
+
 #: src/components/Rules/RuleGroup/AddModal/CollectionPosterPicker.tsx
 msgid "File is larger than {maxSize}"
 msgstr "檔案大小超過 {maxSize}"
@@ -1818,6 +1879,14 @@ msgstr "填滿"
 #: src/components/OverlayEditor/PropertiesPanel.tsx
 msgid "Fill & Stroke"
 msgstr "填滿與描邊"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Filter {field}"
+msgstr ""
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Filter fields..."
+msgstr ""
 
 #: src/components/Settings/Metadata/index.tsx
 msgid "Find it here: Dashboard → Account → API Keys"
@@ -1956,6 +2025,10 @@ msgstr "協助我們改進"
 msgctxt "Toggle layer visibility"
 msgid "Hide"
 msgstr "隱藏"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Hide field details"
+msgstr ""
 
 #: src/components/Settings/Main/index.tsx
 msgid "Hostname"
@@ -2184,6 +2257,10 @@ msgstr "不設定則使用預設標題卡範本"
 #: src/components/OverlayEditor/PropertiesPanel.tsx
 msgid "left"
 msgstr "靠左"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+msgid "Legacy list comparison value preserved for existing rules."
+msgstr ""
 
 #: src/components/Settings/index.tsx
 msgid "Let's get started"
@@ -2493,13 +2570,19 @@ msgid "movie"
 msgstr "電影"
 
 #: src/components/Calendar/index.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
 msgid "Movie"
 msgstr "電影"
 
 #: src/components/Collection/CollectionItem/index.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
 #: src/components/StorageMetrics/index.tsx
 msgid "Movies"
 msgstr "電影"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Movies & Shows"
+msgstr ""
 
 #: src/components/StorageMetrics/index.tsx
 msgid "Movies handled"
@@ -2682,6 +2765,10 @@ msgstr "沒有回報任何媒體庫。請先在媒體伺服器新增媒體庫，
 msgid "No log files found"
 msgstr "找不到日誌檔案"
 
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "No matching fields"
+msgstr ""
+
 #: src/components/Calendar/index.tsx
 msgid "No media items found for this scheduled action."
 msgstr "找不到此排程動作的媒體項目。"
@@ -2804,6 +2891,10 @@ msgstr "通知"
 msgid "Notify x days before removal"
 msgstr "移除前 x 天通知"
 
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "number"
+msgstr ""
+
 #: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
 msgid "Number"
 msgstr "數字"
@@ -2869,6 +2960,10 @@ msgstr "開啟側邊欄"
 #: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
 msgid "Operator"
 msgstr "運算子"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Operators"
+msgstr ""
 
 #: src/components/Rules/RuleGroup/AddModal/index.tsx
 msgid "Options"
@@ -3273,9 +3368,17 @@ msgstr "已要求停止執行規則。"
 msgid "Requests"
 msgstr "請求"
 
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Requires disk path"
+msgstr ""
+
 #: src/components/StorageMetrics/index.tsx
 msgid "Requires total-space reporting"
 msgstr "需要回報磁碟總空間"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Requires username"
+msgstr ""
 
 #: src/components/Settings/Overlays/index.tsx
 msgid "Reset"
@@ -3445,6 +3548,7 @@ msgstr "季"
 
 #: src/components/Calendar/index.tsx
 #: src/components/Collection/CollectionDetail/TestMediaItem/index.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
 msgid "Season"
 msgstr "季"
 
@@ -3552,6 +3656,10 @@ msgstr "選擇字型……"
 #: src/components/OverlayEditor/PropertiesPanel.tsx
 msgid "Select image..."
 msgstr "選擇圖片……"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "Select or highlight a field to view details"
+msgstr ""
 
 #: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
 msgid "Select Second Value..."
@@ -3662,6 +3770,7 @@ msgid "show"
 msgstr "影集"
 
 #: src/components/Calendar/index.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
 msgid "Show"
 msgstr "影集"
 
@@ -3711,6 +3820,7 @@ msgid "Showing <0>{firstItem}</0> to <1>{lastItem}</1> of <2>{totalItems}</2> Ru
 msgstr "顯示第 <0>{firstItem}</0> 至 <1>{lastItem}</1> 筆規則，共 <2>{totalItems}</2> 筆"
 
 #: src/components/Collection/CollectionItem/index.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
 #: src/components/Rules/RuleGroup/AddModal/index.tsx
 #: src/components/StorageMetrics/index.tsx
 msgid "Shows"
@@ -4060,6 +4170,10 @@ msgstr "測試媒體"
 msgid "Testing..."
 msgstr "正在測試……"
 
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "text"
+msgstr ""
+
 #: src/components/OverlayEditor/ElementToolbox.tsx
 #: src/components/OverlayEditor/LayerPanel.tsx
 #: src/components/OverlayEditor/PropertiesPanel.tsx
@@ -4070,6 +4184,10 @@ msgstr "文字"
 #: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
 msgid "Text (legacy list option)"
 msgstr "文字（舊版清單選項）"
+
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+msgid "text list"
+msgstr ""
 
 #: src/components/OverlayEditor/PropertiesPanel.tsx
 msgid "Text..."

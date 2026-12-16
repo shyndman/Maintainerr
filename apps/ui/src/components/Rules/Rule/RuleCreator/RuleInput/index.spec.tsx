@@ -6,6 +6,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '../../../../../test-utils/render'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import RuleInput from './index'
@@ -116,6 +117,17 @@ describe('RuleInput', () => {
     vi.clearAllMocks()
   })
 
+  const selectComboboxOption = async (
+    fieldLabel: string,
+    optionLabel: string,
+  ) => {
+    fireEvent.click(screen.getByRole('combobox', { name: fieldLabel }))
+    const option = await screen.findByRole('option', {
+      name: optionLabel,
+    })
+    fireEvent.click(option)
+  }
+
   it('commits unary exists rules without a second value input', async () => {
     render(
       <RuleInput
@@ -128,15 +140,15 @@ describe('RuleInput', () => {
       />,
     )
 
-    fireEvent.change(screen.getByLabelText('First Value'), {
-      target: { value: JSON.stringify([Application.RADARR, listPropertyId]) },
-    })
+    await selectComboboxOption('First Value', 'Radarr - Tags')
     fireEvent.change(screen.getByLabelText('Action'), {
       target: { value: String(RulePossibility.EXISTS) },
     })
 
     await waitFor(() => {
-      expect(screen.queryByLabelText('Second Value')).toBeNull()
+      expect(
+        screen.queryByRole('combobox', { name: 'Second Value' }),
+      ).toBeNull()
     })
 
     await waitFor(() => {
@@ -164,9 +176,7 @@ describe('RuleInput', () => {
       />,
     )
 
-    fireEvent.change(screen.getByLabelText('First Value'), {
-      target: { value: JSON.stringify([Application.RADARR, listPropertyId]) },
-    })
+    await selectComboboxOption('First Value', 'Radarr - Tags')
     fireEvent.change(screen.getByLabelText('Action'), {
       target: { value: String(RulePossibility.EXISTS) },
     })
@@ -180,7 +190,7 @@ describe('RuleInput', () => {
   })
 
   describe('per-user properties', () => {
-    const renderPerUserRule = () => {
+    const renderPerUserRule = async () => {
       render(
         <RuleInput
           id={1}
@@ -191,18 +201,17 @@ describe('RuleInput', () => {
         />,
       )
 
-      fireEvent.change(screen.getByLabelText('First Value'), {
-        target: {
-          value: JSON.stringify([Application.TAUTULLI, perUserPropertyId]),
-        },
-      })
+      await selectComboboxOption(
+        'First Value',
+        'Tautulli - Times viewed by user',
+      )
       fireEvent.change(screen.getByLabelText('Action'), {
         target: { value: String(RulePossibility.EXISTS) },
       })
     }
 
     it('asks for a user and reports the rule incomplete until one is picked', async () => {
-      renderPerUserRule()
+      await renderPerUserRule()
 
       expect(screen.getByLabelText('User')).toBeTruthy()
       await waitFor(() => {
@@ -212,7 +221,7 @@ describe('RuleInput', () => {
     })
 
     it('commits the picked user with the rule', async () => {
-      renderPerUserRule()
+      await renderPerUserRule()
 
       fireEvent.change(screen.getByLabelText('User'), {
         target: { value: 'alice' },
@@ -229,7 +238,7 @@ describe('RuleInput', () => {
     // The field takes typed input, so a name the media server does not report
     // must not save a rule that would then skip every item.
     it('stays incomplete for a user the media server does not report', async () => {
-      renderPerUserRule()
+      await renderPerUserRule()
 
       fireEvent.change(screen.getByLabelText('User'), {
         target: { value: 'alicia' },
@@ -269,7 +278,7 @@ describe('RuleInput', () => {
 
     // The rule's user applies to whichever side holds the property, so the
     // second value has to raise the field too.
-    it('asks for a user when only the second value is scoped to one', () => {
+    it('asks for a user when only the second value is scoped to one', async () => {
       render(
         <RuleInput
           id={1}
@@ -281,11 +290,7 @@ describe('RuleInput', () => {
         />,
       )
 
-      fireEvent.change(screen.getByLabelText('First Value'), {
-        target: {
-          value: JSON.stringify([Application.RADARR, numberPropertyId]),
-        },
-      })
+      await selectComboboxOption('First Value', 'Radarr - Times viewed')
 
       fireEvent.change(screen.getByLabelText('Action'), {
         target: { value: String(RulePossibility.BIGGER) },
@@ -293,11 +298,10 @@ describe('RuleInput', () => {
 
       expect(screen.queryByLabelText('User')).toBeNull()
 
-      fireEvent.change(screen.getByLabelText('Second Value'), {
-        target: {
-          value: JSON.stringify([Application.TAUTULLI, perUserPropertyId]),
-        },
-      })
+      await selectComboboxOption(
+        'Second Value',
+        'Tautulli - Times viewed by user',
+      )
 
       expect(screen.getByLabelText('User')).toBeTruthy()
     })
@@ -368,18 +372,22 @@ describe('RuleInput', () => {
       )
     }
 
-    it('hides Sportarr properties when no Sportarr server is selected', () => {
+    it('hides Sportarr properties when no Sportarr server is selected', async () => {
       renderShowRuleInput({ sonarrSettingsId: 1, sportarrSettingsId: null })
 
-      expect(screen.getByText('Sonarr - Date added')).toBeDefined()
-      expect(screen.queryByText('Sportarr - Date added')).toBeNull()
+      fireEvent.click(screen.getByRole('combobox', { name: 'First Value' }))
+      const listbox = await screen.findByRole('listbox')
+      expect(within(listbox).getByText('Sonarr')).toBeDefined()
+      expect(within(listbox).queryByText('Sportarr')).toBeNull()
     })
 
-    it('offers Sportarr and hides Sonarr for a Sportarr-managed collection', () => {
+    it('offers Sportarr and hides Sonarr for a Sportarr-managed collection', async () => {
       renderShowRuleInput({ sonarrSettingsId: null, sportarrSettingsId: 1 })
 
-      expect(screen.getByText('Sportarr - Date added')).toBeDefined()
-      expect(screen.queryByText('Sonarr - Date added')).toBeNull()
+      fireEvent.click(screen.getByRole('combobox', { name: 'First Value' }))
+      const listbox = await screen.findByRole('listbox')
+      expect(within(listbox).getByText('Sportarr')).toBeDefined()
+      expect(within(listbox).queryByText('Sonarr')).toBeNull()
     })
   })
 
@@ -453,9 +461,7 @@ describe('RuleInput', () => {
       />,
     )
 
-    fireEvent.change(screen.getByLabelText('First Value'), {
-      target: { value: JSON.stringify([Application.RADARR, listPropertyId]) },
-    })
+    await selectComboboxOption('First Value', 'Radarr - Tags')
     fireEvent.change(screen.getByLabelText('Action'), {
       target: { value: String(RulePossibility.EXISTS) },
     })

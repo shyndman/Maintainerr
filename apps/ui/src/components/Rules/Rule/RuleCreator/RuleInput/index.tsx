@@ -32,6 +32,12 @@ import LoadingSpinner from '../../../../Common/LoadingSpinner'
 import { DatalistInput } from '../../../../Forms/DatalistInput'
 import { Input } from '../../../../Forms/Input'
 import { Select } from '../../../../Forms/Select'
+import { RulePropertyCombobox } from './RulePropertyCombobox'
+import {
+  buildSearchText,
+  type RulePropertyOption,
+  stripHumanNamePrefix,
+} from './rulePropertySearch'
 
 // The single source for these labels (the old contracts constant is gone):
 // Lingui can only extract literal descriptors, and the option value sent to
@@ -578,9 +584,190 @@ const RuleInput = (props: IRuleInput) => {
     }
   }
 
-  // Unique per card: every rule renders this field, and a shared id would bind
-  // all their labels to the first one.
-  const usernameFieldId = `username_${props.section ?? 0}_${props.id ?? 0}`
+  // Unique per card: every rule renders these fields, and shared ids would bind
+  // all their labels to the first card.
+  const fieldIdSuffix = `${props.section ?? 0}_${props.id ?? 0}`
+  const firstValFieldId = `first_val_${fieldIdSuffix}`
+  const secondValFieldId = `second_val_${fieldIdSuffix}`
+  const usernameFieldId = `username_${fieldIdSuffix}`
+
+  const toPropertyOption = (
+    app: { id: number; name: string },
+    prop: IProperty,
+  ): RulePropertyOption => {
+    const cleanLabel = stripHumanNamePrefix(prop.humanName)
+    return {
+      value: JSON.stringify([app.id, prop.id]),
+      cleanLabel,
+      triggerLabel: `${app.name} - ${cleanLabel}`,
+      groupLabel: app.name,
+      groupKey: `app:${app.id}`,
+      yamlKey: `${app.name}.${prop.name}`,
+      typeKey: prop.type.key,
+      description: prop.description,
+      possibilities: prop.type.possibilities,
+      mediaType: prop.mediaType,
+      showType: prop.showType,
+      requiresUsername: isPerUserProperty(prop.name),
+      requiresDiskPath:
+        (app.id === Application.RADARR || app.id === Application.SONARR) &&
+        isArrDiskspaceProperty(prop),
+      searchText: buildSearchText(app.name, cleanLabel),
+    }
+  }
+
+  const firstValueOptions = useMemo<RulePropertyOption[]>(() => {
+    const options: RulePropertyOption[] = []
+    for (const app of availableApplications) {
+      for (const prop of app.props) {
+        options.push(toPropertyOption(app, prop))
+      }
+    }
+    return options
+  }, [availableApplications])
+
+  const secondValueOptions = useMemo<RulePropertyOption[]>(() => {
+    const customGroupLabel = t`Custom values`
+    const makeCustomOption = (
+      value: CustomParams,
+      label: string,
+      description: string,
+    ): RulePropertyOption => ({
+      value,
+      cleanLabel: label,
+      triggerLabel: label,
+      groupLabel: customGroupLabel,
+      groupKey: 'custom',
+      isCustom: true,
+      description,
+      searchText: buildSearchText(customGroupLabel, label),
+    })
+
+    const options: RulePropertyOption[] = []
+
+    if (ruleType === RuleType.DATE) {
+      options.push(
+        makeCustomOption(
+          CustomParams.CUSTOM_DAYS,
+          t`Amount of days`,
+          t`Compare against a relative number of days from the current date.`,
+        ),
+      )
+      if (
+        action != null &&
+        action !== RulePossibility.IN_LAST &&
+        action !== RulePossibility.IN_NEXT
+      ) {
+        options.push(
+          makeCustomOption(
+            CustomParams.CUSTOM_DATE,
+            t`Specific date`,
+            t`Compare against a fixed calendar date.`,
+          ),
+        )
+      }
+    } else if (ruleType === RuleType.NUMBER) {
+      options.push(
+        makeCustomOption(
+          CustomParams.CUSTOM_NUMBER,
+          t`Number`,
+          t`Compare against a numeric threshold value.`,
+        ),
+      )
+    } else if (ruleType === RuleType.BOOL) {
+      options.push(
+        makeCustomOption(
+          CustomParams.CUSTOM_BOOLEAN,
+          t`Boolean`,
+          t`Compare against true or false.`,
+        ),
+      )
+    } else if (ruleType === RuleType.TEXT) {
+      options.push(
+        makeCustomOption(
+          CustomParams.CUSTOM_TEXT,
+          t`Text`,
+          t`Compare against a literal text value.`,
+        ),
+      )
+    } else if (ruleType === RuleType.TEXT_LIST && action != null) {
+      if (
+        [
+          RulePossibility.COUNT_EQUALS,
+          RulePossibility.COUNT_NOT_EQUALS,
+          RulePossibility.COUNT_BIGGER,
+          RulePossibility.COUNT_SMALLER,
+        ].includes(action)
+      ) {
+        options.push(
+          makeCustomOption(
+            CustomParams.CUSTOM_NUMBER,
+            t`Count (number)`,
+            t`Compare the number of matching list entries against a numeric count.`,
+          ),
+        )
+      } else {
+        options.push(
+          makeCustomOption(
+            CustomParams.CUSTOM_TEXT,
+            t`Text`,
+            t`Compare list entries against a literal text value.`,
+          ),
+        )
+        // Preserve legacy saved rules that used CUSTOM_TEXT_LIST without
+        // offering it for new rules.
+        if (secondVal === CustomParams.CUSTOM_TEXT_LIST) {
+          options.push(
+            makeCustomOption(
+              CustomParams.CUSTOM_TEXT_LIST,
+              t`Text (legacy list option)`,
+              t`Legacy list comparison value preserved for existing rules.`,
+            ),
+          )
+        }
+      }
+    }
+
+    if (
+      action != null &&
+      action !== RulePossibility.IN_LAST &&
+      action !== RulePossibility.IN_NEXT
+    ) {
+      const secondValueTypes = getSecondValueTypes(ruleType)
+      for (const app of availableApplications) {
+        if (
+          app.mediaType !== MediaType.BOTH &&
+          props.mediaType !== app.mediaType
+        ) {
+          continue
+        }
+        for (const prop of app.props) {
+          if (!secondValueTypes.includes(+prop.type.key as RuleType)) {
+            continue
+          }
+          if (
+            (prop.mediaType === MediaType.BOTH ||
+              props.mediaType === prop.mediaType) &&
+            (props.mediaType === MediaType.MOVIE ||
+              prop.showType === undefined ||
+              prop.showType.includes(props.dataType!))
+          ) {
+            options.push(toPropertyOption(app, prop))
+          }
+        }
+      }
+    }
+
+    return options
+  }, [
+    action,
+    availableApplications,
+    props.dataType,
+    props.mediaType,
+    ruleType,
+    secondVal,
+    t,
+  ])
 
   const updateUsername = (event: { target: { value: string } }) => {
     setUsername(event.target.value)
@@ -786,33 +973,20 @@ const RuleInput = (props: IRuleInput) => {
       {/* First Value Selection */}
       <div className="mt-1 grid grid-cols-1 gap-x-3 gap-y-3 md:grid-cols-2">
         <div>
-          <label htmlFor="first_val" className="block text-sm font-medium">
-            <Trans>First Value</Trans>
-          </label>
-          <Select
+          <RulePropertyCombobox
+            id={firstValFieldId}
             name="first_val"
-            id="first_val"
-            onChange={updateFirstValue}
+            label={t`First Value`}
+            placeholder={t`Select First Value...`}
+            options={firstValueOptions}
             value={validFirstVal}
-          >
-            <option value="" className="text-maintainerr-600">
-              {t`Select First Value...`}
-            </option>
-            {availableApplications.map((app) =>
-              app.props.length > 0 ? (
-                <optgroup key={app.id} label={app.name}>
-                  {app.props.map((prop) => (
-                    <option
-                      key={`${app.id}-${prop.id}`}
-                      value={JSON.stringify([app.id, prop.id])}
-                    >
-                      {`${app.name} - ${prop.humanName}`}
-                    </option>
-                  ))}
-                </optgroup>
-              ) : null,
-            )}
-          </Select>
+            onChange={(nextValue) =>
+              updateFirstValue({ target: { value: nextValue } })
+            }
+            formatPossibility={(possibility) =>
+              t(rulePossibilityLabels[possibility])
+            }
+          />
         </div>
 
         {/* Action Selection */}
@@ -839,79 +1013,20 @@ const RuleInput = (props: IRuleInput) => {
 
         {!isUnaryRuleAction(action) ? (
           <div>
-            <label
-              htmlFor="second_val"
-              className="mb-1 block text-sm font-medium"
-            >
-              <Trans>Second Value</Trans>
-            </label>
-            <Select
+            <RulePropertyCombobox
+              id={secondValFieldId}
               name="second_val"
-              id="second_val"
-              onChange={updateSecondValue}
+              label={t`Second Value`}
+              placeholder={t`Select Second Value...`}
+              options={secondValueOptions}
               value={secondVal}
-            >
-              <option value="" className="text-maintainerr-600">
-                {t`Select Second Value...`}
-              </option>
-              <optgroup label={t`Custom values`}>
-                {ruleType === RuleType.DATE ? (
-                  <>
-                    <option value={CustomParams.CUSTOM_DAYS}>
-                      {t`Amount of days`}
-                    </option>
-                    {action != null &&
-                    action !== RulePossibility.IN_LAST &&
-                    action !== RulePossibility.IN_NEXT ? (
-                      <option value={CustomParams.CUSTOM_DATE}>
-                        {t`Specific date`}
-                      </option>
-                    ) : undefined}
-                  </>
-                ) : undefined}
-                {ruleType === RuleType.NUMBER ? (
-                  <option
-                    value={CustomParams.CUSTOM_NUMBER}
-                  >{t`Number`}</option>
-                ) : undefined}
-                {ruleType === RuleType.BOOL ? (
-                  <option value={CustomParams.CUSTOM_BOOLEAN}>
-                    {t`Boolean`}
-                  </option>
-                ) : undefined}
-                {ruleType === RuleType.TEXT ? (
-                  <option value={CustomParams.CUSTOM_TEXT}>{t`Text`}</option>
-                ) : undefined}
-                <MaybeTextListOptions ruleType={ruleType} action={action} />
-              </optgroup>
-              {availableApplications.map((app) => {
-                return (app.mediaType === MediaType.BOTH ||
-                  props.mediaType === app.mediaType) &&
-                  action != null &&
-                  action !== RulePossibility.IN_LAST &&
-                  action !== RulePossibility.IN_NEXT ? (
-                  <optgroup key={app.id} label={app.name}>
-                    {app.props.map((prop) => {
-                      const secondValueTypes = getSecondValueTypes(ruleType)
-                      for (const type of secondValueTypes) {
-                        if (+prop.type.key === type) {
-                          return (prop.mediaType === MediaType.BOTH ||
-                            props.mediaType === prop.mediaType) &&
-                            (props.mediaType === MediaType.MOVIE ||
-                              prop.showType === undefined ||
-                              prop.showType.includes(props.dataType!)) ? (
-                            <option
-                              key={app.id + 10 + prop.id}
-                              value={JSON.stringify([app.id, prop.id])}
-                            >{`${app.name} - ${prop.humanName}`}</option>
-                          ) : undefined
-                        }
-                      }
-                    })}
-                  </optgroup>
-                ) : undefined
-              })}
-            </Select>
+              onChange={(nextValue) =>
+                updateSecondValue({ target: { value: nextValue } })
+              }
+              formatPossibility={(possibility) =>
+                t(rulePossibilityLabels[possibility])
+              }
+            />
           </div>
         ) : null}
 
@@ -1084,46 +1199,6 @@ function getSecondValueTypes(firstType: RuleType) {
     return [RuleType.TEXT, RuleType.TEXT_LIST]
   }
   return [firstType]
-}
-
-function MaybeTextListOptions({
-  ruleType,
-  action,
-}: {
-  ruleType: RuleType
-  action: RulePossibility | undefined
-}) {
-  const { t } = useLingui()
-
-  if (action == null || ruleType !== RuleType.TEXT_LIST) {
-    return
-  }
-
-  if (
-    [
-      RulePossibility.COUNT_EQUALS,
-      RulePossibility.COUNT_NOT_EQUALS,
-      RulePossibility.COUNT_BIGGER,
-      RulePossibility.COUNT_SMALLER,
-    ].includes(action)
-  ) {
-    return (
-      <option value={CustomParams.CUSTOM_NUMBER}>{t`Count (number)`}</option>
-    )
-  }
-
-  return (
-    <>
-      <option value={CustomParams.CUSTOM_TEXT}>{t`Text`}</option>
-      {/* This was accidentally shipped - we keep it as a hidden option so that it still appears in
-          the UI if somebody had already selected it, but we don't want it to be able to be selected
-          in new rules. We should run a migration at some point to update all
-          "customValue { type: 'text list' }" to "customValue { type: text }". */}
-      <option hidden value={CustomParams.CUSTOM_TEXT_LIST}>
-        {t`Text (legacy list option)`}
-      </option>
-    </>
-  )
 }
 
 export default RuleInput
