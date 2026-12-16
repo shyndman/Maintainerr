@@ -2257,7 +2257,11 @@ export class RuleConstants {
         id: Application.EMBY,
         name: 'Emby',
         mediaType: MediaType.BOTH,
-        props: jellyfinApp.props,
+        props: jellyfinApp.props.map((prop) => {
+          const copy = { ...prop };
+          delete copy.description;
+          return copy;
+        }),
       });
     }
   }

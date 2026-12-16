@@ -1,4 +1,5 @@
 import { MediaType, RulePossibility } from '@maintainerr/contracts'
+import { describe, expect, it, vi } from 'vitest'
 import {
   fireEvent,
   render,
@@ -6,7 +7,6 @@ import {
   waitFor,
   within,
 } from '../../../../../test-utils/render'
-import { describe, expect, it, vi } from 'vitest'
 import { RulePropertyCombobox } from './RulePropertyCombobox'
 import {
   buildSearchText,
@@ -15,6 +15,7 @@ import {
   type RulePropertyOption,
   stripHumanNamePrefix,
 } from './rulePropertySearch'
+import { RuleType } from './ruleTypeMeta'
 
 const makeOption = (
   overrides: Partial<RulePropertyOption> & {
@@ -38,7 +39,7 @@ const sampleOptions: RulePropertyOption[] = [
     groupLabel: 'Sonarr',
     groupKey: 'app:2',
     yamlKey: 'Sonarr.tags',
-    typeKey: '4',
+    ruleType: RuleType.TEXT_LIST,
     description: 'List of Sonarr tag names assigned to the series.',
     possibilities: [RulePossibility.CONTAINS, RulePossibility.EXISTS],
     mediaType: MediaType.SHOW,
@@ -49,8 +50,8 @@ const sampleOptions: RulePropertyOption[] = [
     groupLabel: 'Sonarr',
     groupKey: 'app:2',
     yamlKey: 'Sonarr.addDate',
-    typeKey: '1',
-    description: 'Date the series was added to Sonarr.',
+    ruleType: RuleType.DATE,
+    description: 'Date the series was added to Sonarr, regardless of tags.',
     possibilities: [RulePossibility.IN_LAST, RulePossibility.BEFORE],
     mediaType: MediaType.SHOW,
   }),
@@ -60,7 +61,7 @@ const sampleOptions: RulePropertyOption[] = [
     groupLabel: 'Radarr',
     groupKey: 'app:1',
     yamlKey: 'Radarr.diskspace_remaining_gb',
-    typeKey: '0',
+    ruleType: RuleType.NUMBER,
     description: 'Remaining free disk space in GiB.',
     possibilities: [RulePossibility.SMALLER, RulePossibility.BIGGER],
     mediaType: MediaType.MOVIE,
@@ -72,7 +73,7 @@ const sampleOptions: RulePropertyOption[] = [
     groupLabel: 'Streamystats',
     groupKey: 'app:8',
     yamlKey: 'Streamystats.viewCountByUser',
-    typeKey: '0',
+    ruleType: RuleType.NUMBER,
     description: 'Selected rule user watch count from Streamystats.',
     possibilities: [RulePossibility.EQUALS, RulePossibility.BIGGER],
     mediaType: MediaType.BOTH,
@@ -144,11 +145,18 @@ describe('rulePropertySearch', () => {
     const reversed = fuzzySearchProperties(sampleOptions, 'disk radarr')
     expect(reversed[0]?.option.yamlKey).toBe('Radarr.diskspace_remaining_gb')
   })
+
+  it('ranks direct label matches ahead of description-only matches', () => {
+    const matches = fuzzySearchProperties(sampleOptions, 'tags')
+    expect(matches.map((match) => match.option.yamlKey)).toEqual([
+      'Sonarr.tags',
+      'Sonarr.addDate',
+    ])
+  })
 })
 
 describe('RulePropertyCombobox', () => {
-  it('renders alphabetically sorted groups on open and shows details for the highlighted field', async () => {
-    const onChange = vi.fn()
+  it('renders alphabetically sorted groups and shows details for the selected field on open', async () => {
     render(
       <RulePropertyCombobox
         id="first_val_test"
@@ -156,8 +164,8 @@ describe('RulePropertyCombobox', () => {
         label="First Value"
         placeholder="Select First Value..."
         options={sampleOptions}
-        value={undefined}
-        onChange={onChange}
+        value="[1,22]"
+        onChange={vi.fn()}
         formatPossibility={formatPossibility}
       />,
     )
@@ -165,11 +173,11 @@ describe('RulePropertyCombobox', () => {
     fireEvent.click(screen.getByRole('combobox', { name: 'First Value' }))
 
     const options = await screen.findAllByRole('option')
-    expect(options.map((el) => el.textContent)).toEqual([
-      'Remaining disk space (GB)number',
-      'Date addeddate',
-      'Tagstext list',
-      'Times viewed by usernumber',
+    expect(options.map((el) => el.getAttribute('aria-label'))).toEqual([
+      'Radarr - Remaining disk space (GB)',
+      'Sonarr - Date added',
+      'Sonarr - Tags',
+      'Streamystats - Times viewed by user',
     ])
 
     const detailsPane = screen.getByRole('complementary', {
@@ -183,9 +191,10 @@ describe('RulePropertyCombobox', () => {
     ).toBeDefined()
     expect(within(detailsPane).getByText('Requires disk path')).toBeDefined()
     expect(within(detailsPane).getByText('Smaller')).toBeDefined()
+    expect(within(detailsPane).getByText('Number')).toBeDefined()
   })
 
-  it('fuzzy-filters as the user types, updates the detail pane to the top match, and selects on click', async () => {
+  it('fuzzy-filters, renders match highlights, ranks label hits first, updates details, and selects on click', async () => {
     const onChange = vi.fn()
     render(
       <RulePropertyCombobox
@@ -203,24 +212,72 @@ describe('RulePropertyCombobox', () => {
     fireEvent.click(screen.getByRole('combobox', { name: 'First Value' }))
     const filterInput = await screen.findByLabelText('Filter First Value')
 
-    fireEvent.change(filterInput, { target: { value: 'streamy user' } })
+    fireEvent.change(filterInput, { target: { value: 'tags' } })
+
+    const rankedOptions = await screen.findAllByRole('option')
+    expect(rankedOptions.map((el) => el.getAttribute('aria-label'))).toEqual([
+      'Sonarr - Tags',
+      'Sonarr - Date added',
+    ])
+
+    const marks = rankedOptions[0].querySelectorAll('mark')
+    expect(marks.length).toBeGreaterThan(0)
+    expect(marks[0].textContent).toBe('Tags')
 
     const detailsPane = screen.getByRole('complementary', {
       name: 'Field details',
     })
     await waitFor(() => {
+      expect(within(detailsPane).getByText('Sonarr.tags')).toBeDefined()
+    })
+    expect(within(detailsPane).getByText('Count (number)')).toBeDefined()
+
+    fireEvent.click(rankedOptions[0])
+    expect(onChange).toHaveBeenCalledWith('[2,10]')
+  })
+
+  it('updates field details on pointer hover and arrow-key navigation, and selects on Enter', async () => {
+    const onChange = vi.fn()
+    render(
+      <RulePropertyCombobox
+        id="first_val_test"
+        name="first_val"
+        label="First Value"
+        placeholder="Select First Value..."
+        options={sampleOptions}
+        value={undefined}
+        onChange={onChange}
+        formatPossibility={formatPossibility}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('combobox', { name: 'First Value' }))
+    const filterInput = await screen.findByLabelText('Filter First Value')
+    const detailsPane = screen.getByRole('complementary', {
+      name: 'Field details',
+    })
+
+    // First ArrowDown highlights the first option (Radarr.diskspace_remaining_gb).
+    fireEvent.keyDown(filterInput, { key: 'ArrowDown' })
+    await waitFor(() => {
       expect(
-        within(detailsPane).getByText('Streamystats.viewCountByUser'),
+        within(detailsPane).getByText('Radarr.diskspace_remaining_gb'),
       ).toBeDefined()
     })
-    expect(within(detailsPane).getByText('Requires username')).toBeDefined()
 
-    fireEvent.click(
-      screen.getByRole('option', {
-        name: 'Streamystats - Times viewed by user',
-      }),
-    )
-    expect(onChange).toHaveBeenCalledWith('[8,4]')
+    // Hovering another option updates the detail pane to that option.
+    const dateOption = screen.getByRole('option', {
+      name: 'Sonarr - Date added',
+    })
+    fireEvent.mouseMove(dateOption)
+    await waitFor(() => {
+      expect(within(detailsPane).getByText('Sonarr.addDate')).toBeDefined()
+    })
+    expect(within(detailsPane).getByText('Amount of days')).toBeDefined()
+    expect(within(detailsPane).getByText('Specific date')).toBeDefined()
+
+    fireEvent.keyDown(filterInput, { key: 'Enter' })
+    expect(onChange).toHaveBeenCalledWith('[2,0]')
   })
 
   it('can hide and re-open the field details sidecar', async () => {
@@ -253,37 +310,25 @@ describe('RulePropertyCombobox', () => {
     ).toBeDefined()
   })
 
-  it('updates field details on arrow-key navigation and selects on Enter', async () => {
-    const onChange = vi.fn()
+  it('stops react-movable drag keys from bubbling out of the clear button', () => {
+    const parentKeyDown = vi.fn()
     render(
-      <RulePropertyCombobox
-        id="first_val_test"
-        name="first_val"
-        label="First Value"
-        placeholder="Select First Value..."
-        options={sampleOptions}
-        value={undefined}
-        onChange={onChange}
-        formatPossibility={formatPossibility}
-      />,
+      <div onKeyDown={parentKeyDown}>
+        <RulePropertyCombobox
+          id="first_val_test"
+          name="first_val"
+          label="First Value"
+          placeholder="Select First Value..."
+          options={sampleOptions}
+          value="[1,22]"
+          onChange={vi.fn()}
+          formatPossibility={formatPossibility}
+        />
+      </div>,
     )
 
-    fireEvent.click(screen.getByRole('combobox', { name: 'First Value' }))
-    const filterInput = await screen.findByLabelText('Filter First Value')
-
-    // ArrowDown from the initially highlighted first option moves to Sonarr.addDate.
-    fireEvent.keyDown(filterInput, { key: 'ArrowDown' })
-    fireEvent.keyDown(filterInput, { key: 'ArrowDown' })
-
-    const detailsPane = screen.getByRole('complementary', {
-      name: 'Field details',
-    })
-    await waitFor(() => {
-      expect(within(detailsPane).getByText('Sonarr.addDate')).toBeDefined()
-    })
-
-    fireEvent.keyDown(filterInput, { key: 'Enter' })
-    expect(onChange).toHaveBeenCalledWith('[2,0]')
+    fireEvent.keyDown(screen.getByLabelText('Clear First Value'), { key: ' ' })
+    expect(parentKeyDown).not.toHaveBeenCalled()
   })
 
   it('shows the empty state when no fields match the query', async () => {

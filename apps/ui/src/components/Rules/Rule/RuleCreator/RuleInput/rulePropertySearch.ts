@@ -1,9 +1,14 @@
+/**
+ * Pure sorting, fuzzy ranking, and match-highlighting helpers for
+ * RulePropertyCombobox.
+ */
 import {
   type MediaItemType,
   type MediaType,
   type RulePossibility,
 } from '@maintainerr/contracts'
-import fuzzysort from 'fuzzysort'
+import fuzzysort, { type Result } from 'fuzzysort'
+import { type RuleType } from './ruleTypeMeta'
 
 export interface RulePropertyOption {
   value: string
@@ -13,7 +18,7 @@ export interface RulePropertyOption {
   groupKey: string
   isCustom?: boolean
   yamlKey?: string
-  typeKey?: string
+  ruleType?: RuleType
   description?: string
   possibilities?: RulePossibility[]
   mediaType?: MediaType
@@ -21,9 +26,8 @@ export interface RulePropertyOption {
   requiresUsername?: boolean
   requiresDiskPath?: boolean
   /**
-   * Combined "<group> <label> <group>" target so multi-word queries work
-   * regardless of whether the user types the integration before or after the
-   * field name (e.g. "radarr disk" or "disk radarr").
+   * Combined "<group> <label> <group>" target so multi-word queries match
+   * whether the integration is typed before or after the field name.
    */
   searchText: string
 }
@@ -45,6 +49,16 @@ export interface FuzzyPropertyMatch {
   labelHighlightIndexes: ReadonlySet<number>
   groupHighlightIndexes: ReadonlySet<number>
 }
+
+const FUZZY_SCORE_THRESHOLD = 0.15
+const TOKEN_MATCH_THRESHOLD = 0.2
+const KEY_WEIGHTS = {
+  yamlKey: 0.96,
+  searchText: 0.92,
+  groupLabel: 0.85,
+  description: 0.65,
+} as const
+const WHITESPACE_CHARS = new Set([' ', '\t', '\n', '\r'])
 
 /**
  * Strip leading "[list]", "[time]", etc. prefixes used in legacy humanName
@@ -112,40 +126,6 @@ export const buildSortedPropertyGroups = (
     }))
 }
 
-const splitQueryTokens = (query: string): string[] => {
-  const tokens: string[] = []
-  let start = -1
-  for (let i = 0; i <= query.length; i++) {
-    const ch = i < query.length ? query.charCodeAt(i) : 32
-    const isSpace = ch === 32 || ch === 9 || ch === 10 || ch === 13
-    if (isSpace) {
-      if (start !== -1) {
-        tokens.push(query.slice(start, i))
-        start = -1
-      }
-    } else if (start === -1) {
-      start = i
-    }
-  }
-  return tokens
-}
-
-const collectTokenIndexes = (
-  tokens: readonly string[],
-  target: string,
-): Set<number> => {
-  const indexes = new Set<number>()
-  for (const token of tokens) {
-    const match = fuzzysort.single(token, target)
-    if (match && match.score > 0.2) {
-      for (const idx of match.indexes) {
-        indexes.add(idx)
-      }
-    }
-  }
-  return indexes
-}
-
 /**
  * Fuzzy-search and rank rule property options across label, YAML key,
  * combined group+label text, group name, and description.
@@ -162,44 +142,33 @@ export const fuzzySearchProperties = (
   const results = fuzzysort.go(trimmed, options, {
     keys: ['cleanLabel', 'yamlKey', 'searchText', 'groupLabel', 'description'],
     limit: 0,
-    threshold: 0.15,
+    threshold: FUZZY_SCORE_THRESHOLD,
     scoreFn: (r) =>
       Math.max(
         r[0].score,
-        r[1].score * 0.96,
-        r[2].score * 0.92,
-        r[3].score * 0.85,
-        r[4].score * 0.65,
+        r[1].score * KEY_WEIGHTS.yamlKey,
+        r[2].score * KEY_WEIGHTS.searchText,
+        r[3].score * KEY_WEIGHTS.groupLabel,
+        r[4].score * KEY_WEIGHTS.description,
       ),
   })
 
   const tokens = splitQueryTokens(trimmed)
 
-  return results.map((result) => {
-    const labelResult = result[0]
-    const groupResult = result[3]
-
-    const labelHighlightIndexes =
-      labelResult && labelResult.score > 0
-        ? new Set(labelResult.indexes)
-        : tokens.length > 1
-          ? collectTokenIndexes(tokens, result.obj.cleanLabel)
-          : new Set<number>()
-
-    const groupHighlightIndexes =
-      groupResult && groupResult.score > 0
-        ? new Set(groupResult.indexes)
-        : tokens.length > 1
-          ? collectTokenIndexes(tokens, result.obj.groupLabel)
-          : new Set<number>()
-
-    return {
-      option: result.obj,
-      score: result.score,
-      labelHighlightIndexes,
-      groupHighlightIndexes,
-    }
-  })
+  return results.map((result) => ({
+    option: result.obj,
+    score: result.score,
+    labelHighlightIndexes: resolveHighlightIndexes(
+      result[0],
+      tokens,
+      result.obj.cleanLabel,
+    ),
+    groupHighlightIndexes: resolveHighlightIndexes(
+      result[3],
+      tokens,
+      result.obj.groupLabel,
+    ),
+  }))
 }
 
 /**
@@ -235,4 +204,50 @@ export const buildHighlightSegments = (
   })
 
   return segments
+}
+
+const resolveHighlightIndexes = (
+  keyResult: Result | undefined,
+  tokens: readonly string[],
+  target: string,
+): ReadonlySet<number> => {
+  if (keyResult && keyResult.score > 0) {
+    return new Set(keyResult.indexes)
+  }
+  return tokens.length > 1
+    ? collectTokenIndexes(tokens, target)
+    : new Set<number>()
+}
+
+const splitQueryTokens = (query: string): string[] => {
+  const tokens: string[] = []
+  let start = -1
+  for (let i = 0; i <= query.length; i++) {
+    const isSpace = i === query.length || WHITESPACE_CHARS.has(query[i])
+    if (isSpace) {
+      if (start !== -1) {
+        tokens.push(query.slice(start, i))
+        start = -1
+      }
+    } else if (start === -1) {
+      start = i
+    }
+  }
+  return tokens
+}
+
+const collectTokenIndexes = (
+  tokens: readonly string[],
+  target: string,
+): Set<number> => {
+  const indexes = new Set<number>()
+  for (const token of tokens) {
+    const match = fuzzysort.single(token, target)
+    if (match && match.score > TOKEN_MATCH_THRESHOLD) {
+      for (const idx of match.indexes) {
+        indexes.add(idx)
+      }
+    }
+  }
+  return indexes
 }

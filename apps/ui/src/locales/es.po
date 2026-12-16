@@ -351,6 +351,10 @@ msgstr "Acerca de - Maintainerr"
 msgid "About Maintainerr"
 msgstr "Acerca de Maintainerr"
 
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyDetailsPane.tsx
+msgid "Accepted custom values"
+msgstr ""
+
 #: src/components/Common/MediaActionModal.tsx
 #: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
 msgid "Action"
@@ -510,6 +514,7 @@ msgid "Always use STARTTLS"
 msgstr ""
 
 #: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/ruleTypeMeta.ts
 msgid "Amount of days"
 msgstr "Cantidad de días"
 
@@ -667,11 +672,12 @@ msgstr "Más grande"
 msgid "bold"
 msgstr "negrita"
 
-#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/ruleTypeMeta.ts
 msgid "boolean"
 msgstr ""
 
 #: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/ruleTypeMeta.ts
 msgid "Boolean"
 msgstr "Booleano"
 
@@ -1071,6 +1077,7 @@ msgid "Couldn't reach {plexTv} to verify your credentials - retrying. Your saved
 msgstr "No se pudo contactar con {plexTv} para verificar tus credenciales; reintentando. Tu token guardado sigue en uso."
 
 #: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/ruleTypeMeta.ts
 msgid "Count (number)"
 msgstr "Contar (número)"
 
@@ -1098,7 +1105,7 @@ msgstr "Recuento acumulado de elementos multimedia que Maintainerr ha gestionado
 msgid "Current"
 msgstr "Actual"
 
-#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/ruleTypeMeta.ts
 msgid "custom"
 msgstr ""
 
@@ -1142,7 +1149,7 @@ msgstr "Valores personalizados"
 msgid "Database backup downloaded"
 msgstr "Copia de seguridad de la base de datos descargada"
 
-#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/ruleTypeMeta.ts
 msgid "date"
 msgstr ""
 
@@ -1516,7 +1523,7 @@ msgstr "episodio"
 
 #: src/components/Calendar/index.tsx
 #: src/components/Collection/CollectionDetail/TestMediaItem/index.tsx
-#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyDetailsPane.tsx
 msgid "Episode"
 msgstr "Episodio"
 
@@ -1862,7 +1869,7 @@ msgstr "Fatal"
 msgid "Feature Requests"
 msgstr "Solicitudes de funciones"
 
-#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyDetailsPane.tsx
 msgid "Field details"
 msgstr ""
 
@@ -2028,7 +2035,7 @@ msgctxt "Toggle layer visibility"
 msgid "Hide"
 msgstr "Ocultar"
 
-#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyDetailsPane.tsx
 msgid "Hide field details"
 msgstr ""
 
@@ -2572,17 +2579,17 @@ msgid "movie"
 msgstr "película"
 
 #: src/components/Calendar/index.tsx
-#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyDetailsPane.tsx
 msgid "Movie"
 msgstr "Película"
 
 #: src/components/Collection/CollectionItem/index.tsx
-#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyDetailsPane.tsx
 #: src/components/StorageMetrics/index.tsx
 msgid "Movies"
 msgstr "Películas"
 
-#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyDetailsPane.tsx
 msgid "Movies & Shows"
 msgstr ""
 
@@ -2893,11 +2900,12 @@ msgstr "Notificaciones"
 msgid "Notify x days before removal"
 msgstr "Notificar x días antes de la eliminación"
 
-#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/ruleTypeMeta.ts
 msgid "number"
 msgstr ""
 
 #: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/ruleTypeMeta.ts
 msgid "Number"
 msgstr "Número"
 
@@ -2963,7 +2971,7 @@ msgstr "Abrir barra lateral"
 msgid "Operator"
 msgstr "Operador"
 
-#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyDetailsPane.tsx
 msgid "Operators"
 msgstr ""
 
@@ -3370,7 +3378,7 @@ msgstr "Se solicitó detener la ejecución de la regla."
 msgid "Requests"
 msgstr ""
 
-#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyDetailsPane.tsx
 msgid "Requires disk path"
 msgstr ""
 
@@ -3378,7 +3386,7 @@ msgstr ""
 msgid "Requires total-space reporting"
 msgstr "Requiere informes de espacio total"
 
-#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyDetailsPane.tsx
 msgid "Requires username"
 msgstr ""
 
@@ -3550,7 +3558,7 @@ msgstr "temporada"
 
 #: src/components/Calendar/index.tsx
 #: src/components/Collection/CollectionDetail/TestMediaItem/index.tsx
-#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyDetailsPane.tsx
 msgid "Season"
 msgstr "Temporada"
 
@@ -3659,7 +3667,7 @@ msgstr "Seleccionar fuente..."
 msgid "Select image..."
 msgstr "Seleccionar imagen..."
 
-#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyDetailsPane.tsx
 msgid "Select or highlight a field to view details"
 msgstr ""
 
@@ -3772,7 +3780,7 @@ msgid "show"
 msgstr "serie"
 
 #: src/components/Calendar/index.tsx
-#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyDetailsPane.tsx
 msgid "Show"
 msgstr "Serie"
 
@@ -3822,7 +3830,7 @@ msgid "Showing <0>{firstItem}</0> to <1>{lastItem}</1> of <2>{totalItems}</2> Ru
 msgstr "Mostrando <0>{firstItem}</0> a <1>{lastItem}</1> de <2>{totalItems}</2> reglas"
 
 #: src/components/Collection/CollectionItem/index.tsx
-#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyDetailsPane.tsx
 #: src/components/Rules/RuleGroup/AddModal/index.tsx
 #: src/components/StorageMetrics/index.tsx
 msgid "Shows"
@@ -3892,6 +3900,7 @@ msgid "Sort title"
 msgstr "Ordenar título"
 
 #: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/ruleTypeMeta.ts
 msgid "Specific date"
 msgstr "Fecha específica"
 
@@ -4172,7 +4181,7 @@ msgstr "Probar contenido multimedia"
 msgid "Testing..."
 msgstr "Probando..."
 
-#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/ruleTypeMeta.ts
 msgid "text"
 msgstr ""
 
@@ -4180,6 +4189,7 @@ msgstr ""
 #: src/components/OverlayEditor/LayerPanel.tsx
 #: src/components/OverlayEditor/PropertiesPanel.tsx
 #: src/components/Rules/Rule/RuleCreator/RuleInput/index.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/ruleTypeMeta.ts
 msgid "Text"
 msgstr "Texto"
 
@@ -4187,7 +4197,7 @@ msgstr "Texto"
 msgid "Text (legacy list option)"
 msgstr "Texto (opción de lista heredada)"
 
-#: src/components/Rules/Rule/RuleCreator/RuleInput/RulePropertyCombobox.tsx
+#: src/components/Rules/Rule/RuleCreator/RuleInput/ruleTypeMeta.ts
 msgid "text list"
 msgstr ""
 

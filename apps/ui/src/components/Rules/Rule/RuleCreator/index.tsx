@@ -6,18 +6,13 @@ import {
 } from '@heroicons/react/solid'
 import { type MediaItemType, MediaType } from '@maintainerr/contracts'
 import { isEqual } from 'lodash-es'
-import {
-  type KeyboardEvent,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-} from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { arrayMove, List } from 'react-movable'
 import { useRuleUsernames } from '../../../../api/rules'
 import AddButton from '../../../Common/AddButton'
 import Alert from '../../../Common/Alert'
 import SectionHeading from '../../../Common/SectionHeading'
+import { stopDragKeyPropagation } from './dragKeys'
 import RuleInput, { RULE_USERNAMES_DATALIST_ID } from './RuleInput'
 
 export interface IRule {
@@ -52,13 +47,6 @@ type SectionSlot = { uid: string; rules: RuleSlot[] }
 
 let uidCounter = 0
 const newUid = (prefix: string) => `${prefix}-${++uidCounter}`
-
-const DRAG_KEYS = new Set([' ', 'ArrowUp', 'ArrowDown', 'j', 'k', 'Escape'])
-const stopDragKeyPropagation =
-  (inner: ((e: KeyboardEvent) => void) | undefined) => (e: KeyboardEvent) => {
-    inner?.(e)
-    if (DRAG_KEYS.has(e.key)) e.stopPropagation()
-  }
 
 const buildInitialSections = (
   editData: { rules: IRule[] } | undefined,

@@ -38,6 +38,7 @@ import {
   type RulePropertyOption,
   stripHumanNamePrefix,
 } from './rulePropertySearch'
+import { parseRuleTypeKey, RuleType } from './ruleTypeMeta'
 
 // The single source for these labels (the old contracts constant is gone):
 // Lingui can only extract literal descriptors, and the option value sent to
@@ -70,13 +71,6 @@ const rulePossibilityLabels: Record<RulePossibility, MessageDescriptor> = {
 // not multiply them across the editor.
 export const RULE_USERNAMES_DATALIST_ID = 'rule-usernames'
 
-enum RuleType {
-  NUMBER,
-  DATE,
-  TEXT,
-  BOOL,
-  TEXT_LIST,
-}
 enum RuleOperators {
   AND,
   OR,
@@ -591,183 +585,32 @@ const RuleInput = (props: IRuleInput) => {
   const secondValFieldId = `second_val_${fieldIdSuffix}`
   const usernameFieldId = `username_${fieldIdSuffix}`
 
-  const toPropertyOption = (
-    app: { id: number; name: string },
-    prop: IProperty,
-  ): RulePropertyOption => {
-    const cleanLabel = stripHumanNamePrefix(prop.humanName)
-    return {
-      value: JSON.stringify([app.id, prop.id]),
-      cleanLabel,
-      triggerLabel: `${app.name} - ${cleanLabel}`,
-      groupLabel: app.name,
-      groupKey: `app:${app.id}`,
-      yamlKey: `${app.name}.${prop.name}`,
-      typeKey: prop.type.key,
-      description: prop.description,
-      possibilities: prop.type.possibilities,
-      mediaType: prop.mediaType,
-      showType: prop.showType,
-      requiresUsername: isPerUserProperty(prop.name),
-      requiresDiskPath:
-        (app.id === Application.RADARR || app.id === Application.SONARR) &&
-        isArrDiskspaceProperty(prop),
-      searchText: buildSearchText(app.name, cleanLabel),
-    }
-  }
+  const firstValueOptions = useMemo(
+    () => buildFirstValueOptions(availableApplications),
+    [availableApplications],
+  )
 
-  const firstValueOptions = useMemo<RulePropertyOption[]>(() => {
-    const options: RulePropertyOption[] = []
-    for (const app of availableApplications) {
-      for (const prop of app.props) {
-        options.push(toPropertyOption(app, prop))
-      }
-    }
-    return options
-  }, [availableApplications])
-
-  const secondValueOptions = useMemo<RulePropertyOption[]>(() => {
-    const customGroupLabel = t`Custom values`
-    const makeCustomOption = (
-      value: CustomParams,
-      label: string,
-      description: string,
-    ): RulePropertyOption => ({
-      value,
-      cleanLabel: label,
-      triggerLabel: label,
-      groupLabel: customGroupLabel,
-      groupKey: 'custom',
-      isCustom: true,
-      description,
-      searchText: buildSearchText(customGroupLabel, label),
-    })
-
-    const options: RulePropertyOption[] = []
-
-    if (ruleType === RuleType.DATE) {
-      options.push(
-        makeCustomOption(
-          CustomParams.CUSTOM_DAYS,
-          t`Amount of days`,
-          t`Compare against a relative number of days from the current date.`,
-        ),
-      )
-      if (
-        action != null &&
-        action !== RulePossibility.IN_LAST &&
-        action !== RulePossibility.IN_NEXT
-      ) {
-        options.push(
-          makeCustomOption(
-            CustomParams.CUSTOM_DATE,
-            t`Specific date`,
-            t`Compare against a fixed calendar date.`,
-          ),
-        )
-      }
-    } else if (ruleType === RuleType.NUMBER) {
-      options.push(
-        makeCustomOption(
-          CustomParams.CUSTOM_NUMBER,
-          t`Number`,
-          t`Compare against a numeric threshold value.`,
-        ),
-      )
-    } else if (ruleType === RuleType.BOOL) {
-      options.push(
-        makeCustomOption(
-          CustomParams.CUSTOM_BOOLEAN,
-          t`Boolean`,
-          t`Compare against true or false.`,
-        ),
-      )
-    } else if (ruleType === RuleType.TEXT) {
-      options.push(
-        makeCustomOption(
-          CustomParams.CUSTOM_TEXT,
-          t`Text`,
-          t`Compare against a literal text value.`,
-        ),
-      )
-    } else if (ruleType === RuleType.TEXT_LIST && action != null) {
-      if (
-        [
-          RulePossibility.COUNT_EQUALS,
-          RulePossibility.COUNT_NOT_EQUALS,
-          RulePossibility.COUNT_BIGGER,
-          RulePossibility.COUNT_SMALLER,
-        ].includes(action)
-      ) {
-        options.push(
-          makeCustomOption(
-            CustomParams.CUSTOM_NUMBER,
-            t`Count (number)`,
-            t`Compare the number of matching list entries against a numeric count.`,
-          ),
-        )
-      } else {
-        options.push(
-          makeCustomOption(
-            CustomParams.CUSTOM_TEXT,
-            t`Text`,
-            t`Compare list entries against a literal text value.`,
-          ),
-        )
-        // Preserve legacy saved rules that used CUSTOM_TEXT_LIST without
-        // offering it for new rules.
-        if (secondVal === CustomParams.CUSTOM_TEXT_LIST) {
-          options.push(
-            makeCustomOption(
-              CustomParams.CUSTOM_TEXT_LIST,
-              t`Text (legacy list option)`,
-              t`Legacy list comparison value preserved for existing rules.`,
-            ),
-          )
-        }
-      }
-    }
-
-    if (
-      action != null &&
-      action !== RulePossibility.IN_LAST &&
-      action !== RulePossibility.IN_NEXT
-    ) {
-      const secondValueTypes = getSecondValueTypes(ruleType)
-      for (const app of availableApplications) {
-        if (
-          app.mediaType !== MediaType.BOTH &&
-          props.mediaType !== app.mediaType
-        ) {
-          continue
-        }
-        for (const prop of app.props) {
-          if (!secondValueTypes.includes(+prop.type.key as RuleType)) {
-            continue
-          }
-          if (
-            (prop.mediaType === MediaType.BOTH ||
-              props.mediaType === prop.mediaType) &&
-            (props.mediaType === MediaType.MOVIE ||
-              prop.showType === undefined ||
-              prop.showType.includes(props.dataType!))
-          ) {
-            options.push(toPropertyOption(app, prop))
-          }
-        }
-      }
-    }
-
-    return options
-  }, [
-    action,
-    availableApplications,
-    props.dataType,
-    props.mediaType,
-    ruleType,
-    secondVal,
-    t,
-  ])
+  const secondValueOptions = useMemo(
+    () =>
+      buildSecondValueOptions({
+        action,
+        availableApplications,
+        dataType: props.dataType,
+        mediaType: props.mediaType,
+        ruleType,
+        secondVal,
+        translate: (descriptor) => t(descriptor),
+      }),
+    [
+      action,
+      availableApplications,
+      props.dataType,
+      props.mediaType,
+      ruleType,
+      secondVal,
+      t,
+    ],
+  )
 
   const updateUsername = (event: { target: { value: string } }) => {
     setUsername(event.target.value)
@@ -1199,6 +1042,227 @@ function getSecondValueTypes(firstType: RuleType) {
     return [RuleType.TEXT, RuleType.TEXT_LIST]
   }
   return [firstType]
+}
+
+interface AvailableApplication {
+  id: number
+  name: string
+  mediaType: MediaType
+  props: IProperty[]
+}
+
+const toPropertyOption = (
+  app: { id: number; name: string },
+  prop: IProperty,
+): RulePropertyOption => {
+  const cleanLabel = stripHumanNamePrefix(prop.humanName)
+  return {
+    value: JSON.stringify([app.id, prop.id]),
+    cleanLabel,
+    triggerLabel: `${app.name} - ${cleanLabel}`,
+    groupLabel: app.name,
+    groupKey: `app:${app.id}`,
+    yamlKey: `${app.name}.${prop.name}`,
+    ruleType: parseRuleTypeKey(prop.type.key),
+    description: prop.description,
+    possibilities: prop.type.possibilities,
+    mediaType: prop.mediaType,
+    showType: prop.showType,
+    requiresUsername: isPerUserProperty(prop.name),
+    requiresDiskPath:
+      (app.id === Application.RADARR || app.id === Application.SONARR) &&
+      isArrDiskspaceProperty(prop),
+    searchText: buildSearchText(app.name, cleanLabel),
+  }
+}
+
+const buildFirstValueOptions = (
+  applications: readonly AvailableApplication[],
+): RulePropertyOption[] =>
+  applications.flatMap((app) =>
+    app.props.map((prop) => toPropertyOption(app, prop)),
+  )
+
+const COUNT_ACTIONS: readonly RulePossibility[] = [
+  RulePossibility.COUNT_EQUALS,
+  RulePossibility.COUNT_NOT_EQUALS,
+  RulePossibility.COUNT_BIGGER,
+  RulePossibility.COUNT_SMALLER,
+]
+
+const buildCustomSecondValueOptions = ({
+  action,
+  ruleType,
+  secondVal,
+  translate,
+}: {
+  action: RulePossibility | undefined
+  ruleType: RuleType
+  secondVal: string | undefined
+  translate: (descriptor: MessageDescriptor) => string
+}): RulePropertyOption[] => {
+  const customGroupLabel = translate(msg`Custom values`)
+  const makeCustomOption = (
+    value: CustomParams,
+    labelDescriptor: MessageDescriptor,
+    descriptionDescriptor: MessageDescriptor,
+  ): RulePropertyOption => {
+    const label = translate(labelDescriptor)
+    return {
+      value,
+      cleanLabel: label,
+      triggerLabel: label,
+      groupLabel: customGroupLabel,
+      groupKey: 'custom',
+      isCustom: true,
+      description: translate(descriptionDescriptor),
+      searchText: buildSearchText(customGroupLabel, label),
+    }
+  }
+
+  const allowsFixedComparison =
+    action != null &&
+    action !== RulePossibility.IN_LAST &&
+    action !== RulePossibility.IN_NEXT
+
+  if (ruleType === RuleType.DATE) {
+    const dateOptions = [
+      makeCustomOption(
+        CustomParams.CUSTOM_DAYS,
+        msg`Amount of days`,
+        msg`Compare against a relative number of days from the current date.`,
+      ),
+    ]
+    if (allowsFixedComparison) {
+      dateOptions.push(
+        makeCustomOption(
+          CustomParams.CUSTOM_DATE,
+          msg`Specific date`,
+          msg`Compare against a fixed calendar date.`,
+        ),
+      )
+    }
+    return dateOptions
+  }
+
+  if (ruleType === RuleType.NUMBER) {
+    return [
+      makeCustomOption(
+        CustomParams.CUSTOM_NUMBER,
+        msg`Number`,
+        msg`Compare against a numeric threshold value.`,
+      ),
+    ]
+  }
+
+  if (ruleType === RuleType.BOOL) {
+    return [
+      makeCustomOption(
+        CustomParams.CUSTOM_BOOLEAN,
+        msg`Boolean`,
+        msg`Compare against true or false.`,
+      ),
+    ]
+  }
+
+  if (ruleType === RuleType.TEXT) {
+    return [
+      makeCustomOption(
+        CustomParams.CUSTOM_TEXT,
+        msg`Text`,
+        msg`Compare against a literal text value.`,
+      ),
+    ]
+  }
+
+  if (ruleType === RuleType.TEXT_LIST && action != null) {
+    if (COUNT_ACTIONS.includes(action)) {
+      return [
+        makeCustomOption(
+          CustomParams.CUSTOM_NUMBER,
+          msg`Count (number)`,
+          msg`Compare the number of matching list entries against a numeric count.`,
+        ),
+      ]
+    }
+    const listOptions = [
+      makeCustomOption(
+        CustomParams.CUSTOM_TEXT,
+        msg`Text`,
+        msg`Compare list entries against a literal text value.`,
+      ),
+    ]
+    // Preserve legacy saved rules that used CUSTOM_TEXT_LIST without offering
+    // it for new rules.
+    if (secondVal === CustomParams.CUSTOM_TEXT_LIST) {
+      listOptions.push(
+        makeCustomOption(
+          CustomParams.CUSTOM_TEXT_LIST,
+          msg`Text (legacy list option)`,
+          msg`Legacy list comparison value preserved for existing rules.`,
+        ),
+      )
+    }
+    return listOptions
+  }
+
+  return []
+}
+
+const buildSecondValueOptions = ({
+  action,
+  availableApplications,
+  dataType,
+  mediaType,
+  ruleType,
+  secondVal,
+  translate,
+}: {
+  action: RulePossibility | undefined
+  availableApplications: readonly AvailableApplication[]
+  dataType: MediaItemType | undefined
+  mediaType: MediaType | undefined
+  ruleType: RuleType
+  secondVal: string | undefined
+  translate: (descriptor: MessageDescriptor) => string
+}): RulePropertyOption[] => {
+  const options = buildCustomSecondValueOptions({
+    action,
+    ruleType,
+    secondVal,
+    translate,
+  })
+
+  if (
+    action == null ||
+    action === RulePossibility.IN_LAST ||
+    action === RulePossibility.IN_NEXT
+  ) {
+    return options
+  }
+
+  const secondValueTypes = getSecondValueTypes(ruleType)
+  for (const app of availableApplications) {
+    if (app.mediaType !== MediaType.BOTH && mediaType !== app.mediaType) {
+      continue
+    }
+    for (const prop of app.props) {
+      const propType = parseRuleTypeKey(prop.type.key)
+      if (propType == null || !secondValueTypes.includes(propType)) {
+        continue
+      }
+      if (
+        (prop.mediaType === MediaType.BOTH || mediaType === prop.mediaType) &&
+        (mediaType === MediaType.MOVIE ||
+          prop.showType === undefined ||
+          prop.showType.includes(dataType!))
+      ) {
+        options.push(toPropertyOption(app, prop))
+      }
+    }
+  }
+
+  return options
 }
 
 export default RuleInput

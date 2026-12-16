@@ -167,4 +167,24 @@ describe('RuleConstanstService with the real rule constants', () => {
       ]);
     },
   );
+
+  it('does not leak Jellyfin-specific descriptions onto mirrored Emby properties', () => {
+    const constants = service.getRuleConstants();
+    const jellyfin = constants.applications.find(
+      (app) => app.id === Application.JELLYFIN,
+    );
+    const emby = constants.applications.find(
+      (app) => app.id === Application.EMBY,
+    );
+
+    expect(jellyfin?.props.every((prop) => Boolean(prop.description))).toBe(
+      true,
+    );
+    expect(emby?.props.map((prop) => [prop.id, prop.name])).toEqual(
+      jellyfin?.props.map((prop) => [prop.id, prop.name]),
+    );
+    expect(emby?.props.some((prop) => prop.description !== undefined)).toBe(
+      false,
+    );
+  });
 });

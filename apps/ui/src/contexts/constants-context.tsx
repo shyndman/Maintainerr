@@ -7,7 +7,7 @@ import {
 export interface IConstants {
   applications: IApplication[] | null
 }
-export interface IApplication {
+interface IApplication {
   id: number
   name: string
   mediaType: MediaType
@@ -23,8 +23,7 @@ export interface IProperty {
   showType?: MediaItemType[]
 }
 
-export interface IPropertyType {
+interface IPropertyType {
   key: string
   possibilities: RulePossibility[]
-  humanName?: string
 }
